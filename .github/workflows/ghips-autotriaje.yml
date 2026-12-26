@@ -45,3 +45,38 @@ jobs:
 
       - name: Construir imágenes de Docker
         run: docker build --target base-datos . && docker build --target api .
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: GhipsAutotriaje/frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: GhipsAutotriaje/frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar vulnerabilidades conocidas
+        run: npm audit --audit-level=high
+
+      - name: Revisar formato
+        run: npm run formato:revisar
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Probar
+        run: npm test
+
+      - name: Construir imagen de Docker
+        run: docker build .

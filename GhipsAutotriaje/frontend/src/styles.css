@@ -1,0 +1,181 @@
+:root {
+  /* Colores de GHIPS */
+  --primario: #093c71;
+  --primario-oscuro: #062a50;
+  --acento: #00bab3;
+  --acento-oscuro: #009c96;
+  --secundario: #056d8b;
+  --fondo: #f4f7f6;
+  --superficie: #ffffff;
+
+  --texto: #1f3347;
+  --texto-suave: #56626d;
+  --borde: #c3ced8;
+  --error: #b71c1c;
+  --error-fondo: #fdecea;
+  --radio: 0.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: var(--primario);
+  line-height: 1.2;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--secundario);
+  outline-offset: 3px;
+}
+
+/* Botones. El texto sobre el color de acento va en azul oscuro: en blanco no se alcanza a leer bien. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--primario);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--primario);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.boton:active:not(:disabled) {
+  background: #e3eaf1;
+}
+
+.boton-principal {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--primario-oscuro);
+}
+
+.boton-principal:active:not(:disabled) {
+  border-color: var(--acento-oscuro);
+  background: var(--acento-oscuro);
+}
+
+.aviso-error {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.75rem 1rem;
+  border: 2px solid #d32f2f;
+  border-radius: var(--radio);
+  background: var(--error-fondo);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.campo {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.campo label {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: var(--secundario);
+}
+
+.campo small {
+  color: var(--texto-suave);
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * En el quiosco todo se mide en rem y crece con el tamaño de la tablet,
+ * así las pantallas caben completas sin deslizar.
+ */
+html.modo-quiosco {
+  font-size: clamp(18px, 2.5vmin, 27px);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.modo-quiosco.letra-grande {
+  font-size: clamp(21px, 2.9vmin, 32px);
+}
+
+html.modo-quiosco input {
+  -webkit-user-select: text;
+  user-select: text;
+}

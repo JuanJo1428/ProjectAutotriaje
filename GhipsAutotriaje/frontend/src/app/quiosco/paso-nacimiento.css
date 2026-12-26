@@ -1,0 +1,67 @@
+.partes {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1.2fr;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.partes button {
+  display: grid;
+  padding: 0.35rem 0.5rem;
+  border: 3px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--primario);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.partes small {
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.partes .activa {
+  border-color: var(--acento);
+  background: #e6f8f7;
+}
+
+.mensaje {
+  display: grid;
+  place-items: center;
+  min-height: 3.2rem;
+}
+
+.resumen {
+  color: var(--primario);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.fecha {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.meses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.meses button {
+  min-height: 3.6rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--primario);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.meses .elegido,
+.meses button:active {
+  border-color: var(--acento);
+  background: #d6f3f1;
+}

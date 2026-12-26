@@ -1,15 +1,18 @@
 # GHIPS Autotriaje
 
 Sistema de autotriaje para urgencias. Reemplaza a la aplicación Web Forms de `AppAutotriajeProject`
-con una API en .NET 10 y, más adelante, un front en Angular.
+con una API en .NET 10 y un front en Angular.
 
 | Carpeta | Contenido |
 |---|---|
 | `backend/` | API, base de datos y sus pruebas |
+| `frontend/` | Pantallas: quiosco, sala de espera y usuarios |
 | `despliegue/` | Archivos para instalar el sistema en la máquina de un cliente |
 | `docs/decisiones/` | Decisiones de arquitectura y su porqué |
 
 ## Ejecutar en desarrollo
+
+### API
 
 Requiere el SDK de .NET 10. Los comandos se ejecutan desde `backend/`.
 
@@ -50,7 +53,52 @@ Las de `BaseDatos.Tests` e `Integracion.Tests` levantan un SQL Server desechable
 `GHIPS_PRUEBAS_SQL` con la conexión a un SQL Server **de desarrollo**, por ejemplo LocalDB: crean y borran
 bases temporales `GhipsPrueba_*` y no tocan las demás.
 
-## Capas
+### Front
+
+Requiere [Node.js 24](https://nodejs.org) y la API corriendo. Los comandos se ejecutan desde `frontend/`.
+
+Instale las dependencias (la primera vez y cuando cambien):
+
+```bash
+npm ci
+```
+
+Inicie el front y abra <http://localhost:4200>:
+
+```bash
+npm start
+```
+
+Entre con el administrador y, en **Usuarios**, cree uno con rol `Quiosco` para la tablet.
+
+Para probar desde una tablet en la misma red, use este comando y abra `https://IP-DE-SU-EQUIPO:4200`. El navegador
+avisará que el certificado no es de confianza: es temporal, solo para pruebas.
+
+```bash
+npm run start:tableta
+```
+
+Ejecute las pruebas con `npm test` y corrija el formato con `npm run formato`.
+
+## Pantallas
+
+| Dirección | Quién la usa |
+|---|---|
+| `/quiosco` | El paciente, en la tablet. También el personal, para registrar a alguien |
+| `/sala-espera` | Personal y administradores |
+| `/usuarios` | Administradores |
+
+En la tablet, el rol `Quiosco` no tiene un botón visible para cerrar la sesión: mantenga oprimido el logo GHIPS dos segundos.
+
+| Carpeta de `frontend/src/app` | Contenido |
+|---|---|
+| `nucleo/` | Conexión con la API, sesión y permisos |
+| `compartido/` | Íconos, ventanas y fechas |
+| `acceso/` | Inicio de sesión |
+| `quiosco/` | Registro del paciente. `registro.ts` tiene el orden de los pasos |
+| `personal/` | Sala de espera, usuarios y cambio de contraseña |
+
+## Capas de la API
 
 ```
 Api  ->  Infrastructure  ->  Application  ->  Domain
@@ -104,13 +152,14 @@ si algo falla, la base queda como estaba.
 - **Secretos:** nunca en `appsettings.json`.
 - **Dependencias:** las versiones se definen solo en `backend/Directory.Packages.props`. La compilación falla si
   una tiene una vulnerabilidad conocida.
+- **Permisos:** el front oculta lo que cada rol no usa, pero quien protege la información es la API.
 
 ## Instalar en un cliente
 
 Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
 
 1. Copie la carpeta `despliegue/` y cree el archivo `.env` a partir de `.env.ejemplo`.
-2. Cargue las imágenes `ghips-autotriaje-api` y `ghips-autotriaje-base-datos` de la versión que se va a instalar.
+2. Cargue las imágenes `ghips-autotriaje-web`, `ghips-autotriaje-api` y `ghips-autotriaje-base-datos` de la versión que se va a instalar.
 3. Haga una copia de seguridad de la base, si ya existe.
 4. Actualice la base: `docker compose run --rm base-datos`.
 5. Solo la primera vez, cree el usuario de la API en esa base:
@@ -123,6 +172,8 @@ Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
 6. Solo la primera vez, cree al administrador: `docker compose run --rm base-datos administrador admin`.
    Sirve también para recuperar el acceso si se olvida la contraseña.
 7. Inicie con `docker compose up -d --no-build`.
+8. En cada tablet abra la dirección del sistema e inicie sesión con un usuario `Quiosco`. Después de actualizar la
+   versión, recargue la página en las tablets.
 
 | Dirección | Para qué sirve |
 |---|---|
@@ -130,5 +181,5 @@ Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
 | `/salud/listo` | Además, puede usar la base de datos. Es la que debe vigilar el monitoreo |
 | `/api/v1/sistema` | Versión instalada |
 
-La API solo escucha dentro de la máquina. Falta definir el proxy con HTTPS que irá delante; sin él los navegadores
+El sistema solo escucha dentro de la máquina. Falta definir el proxy con HTTPS que irá delante; sin él los navegadores
 no guardan la sesión, salvo en `localhost`.

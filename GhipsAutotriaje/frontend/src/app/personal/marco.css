@@ -1,0 +1,78 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--primario);
+  color: #fff;
+}
+
+strong,
+nav,
+.cuenta,
+a,
+button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+strong {
+  font-size: 1.25rem;
+}
+
+a,
+button {
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover,
+button:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.activa,
+.activa:hover {
+  background: var(--acento);
+  color: var(--primario-oscuro);
+}
+
+.cuenta {
+  margin-left: auto;
+}
+
+.quien {
+  max-width: 14rem;
+  overflow: hidden;
+  padding-left: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header :focus-visible {
+  outline-color: var(--acento);
+}
+
+main {
+  flex: 1;
+  width: min(90rem, 100%);
+  margin: 0 auto;
+  padding: 1.5rem;
+}

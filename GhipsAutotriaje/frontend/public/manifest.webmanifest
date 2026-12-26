@@ -1,0 +1,10 @@
+{
+  "name": "GHIPS Autotriaje",
+  "short_name": "GHIPS",
+  "lang": "es-CO",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#f4f7f6",
+  "theme_color": "#093c71",
+  "icons": [{ "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any" }]
+}

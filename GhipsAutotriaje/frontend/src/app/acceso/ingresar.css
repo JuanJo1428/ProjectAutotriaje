@@ -1,0 +1,44 @@
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1rem;
+  background: var(--primario);
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+  width: min(26rem, 100%);
+  padding: 2.5rem 2rem;
+  border-radius: 1rem;
+  background: var(--superficie);
+}
+
+h1 {
+  font-size: 2.25rem;
+  text-align: center;
+}
+
+h1 + p {
+  margin-top: -1rem;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.con-boton {
+  position: relative;
+}
+
+.con-boton input {
+  padding-right: 3.25rem;
+}
+
+.con-boton button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 3rem;
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+}

@@ -1,0 +1,301 @@
+<header>
+  <div
+    class="marca"
+    (pointerdown)="empezarPulsacion()"
+    (pointerup)="soltarPulsacion()"
+    (pointerleave)="soltarPulsacion()"
+    (pointercancel)="soltarPulsacion()"
+  >
+    <ghips-icono nombre="hospital" />GHIPS
+  </div>
+  <ghips-hora />
+  <div class="herramientas">
+    @if (voz.disponible()) {
+      <button type="button" (click)="leerPantalla()">
+        <ghips-icono [nombre]="voz.hablando() ? 'callar' : 'escuchar'" />
+        {{ voz.hablando() ? 'Callar' : 'Escuchar' }}
+      </button>
+    }
+    <button type="button" (click)="letraGrande.set(!letraGrande())">
+      <ghips-icono nombre="letra" />{{ letraGrande() ? 'Letra normal' : 'Letra grande' }}
+    </button>
+    @if (etapa() >= 0 && !terminado()) {
+      <button type="button" (click)="confirmandoSalida.set(true)">
+        <ghips-icono nombre="cerrar" />Salir
+      </button>
+    } @else if (esPersonal() && etapa() < 0) {
+      <button type="button" (click)="irASala()"><ghips-icono nombre="personas" />Sala</button>
+    }
+  </div>
+</header>
+
+@if (etapa() >= 0) {
+  <nav aria-label="Avance del registro">
+    <ol class="avance">
+      @for (nombre of etapas; track nombre; let i = $index) {
+        <li
+          [class.hecha]="i < etapa() || terminado()"
+          [class.actual]="i === etapa() && !terminado()"
+          [attr.aria-current]="i === etapa() ? 'step' : null"
+        >
+          <span>
+            @if (i < etapa() || terminado()) {
+              <ghips-icono nombre="listo" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
+          {{ nombre }}
+        </li>
+      }
+    </ol>
+  </nav>
+}
+
+<main #contenido>
+  <div class="error-general" role="alert">
+    @if (registro.error()) {
+      <p class="aviso-error"><ghips-icono nombre="alerta" />{{ registro.error() }}</p>
+    }
+  </div>
+
+  @switch (registro.paso()) {
+    @case ('inicio') {
+      <section class="bienvenida">
+        <h1 tabindex="-1" data-voz>Bienvenido a Urgencias</h1>
+        <p class="ayuda" data-voz>
+          Registre aquí su llegada. Solo necesita su documento de identidad.
+        </p>
+        <button
+          type="button"
+          class="boton boton-principal boton-inicio"
+          [disabled]="registro.ocupado()"
+          (click)="registro.empezar()"
+          data-voz
+        >
+          Toque aquí para empezar
+        </button>
+        <p class="emergencia" data-voz>
+          <ghips-icono nombre="alerta" />
+          Si se siente muy mal, avise ya mismo al personal de urgencias.
+        </p>
+      </section>
+    }
+
+    @case ('documento') {
+      <section>
+        <h1 tabindex="-1" data-voz>Muéstrenos su documento</h1>
+        <div class="dos-opciones">
+          <div class="escanear">
+            <ghips-icono nombre="codigo-barras" />
+            <h2 data-voz>Pase su cédula por el lector</h2>
+            <p data-voz>Acerque el código de barras que está en la parte de atrás.</p>
+          </div>
+          <div class="escribir">
+            <h2 data-voz>O toque el documento que tiene</h2>
+            <div class="lista-tipos">
+              @for (tipo of registro.tiposDocumento(); track tipo.idTipoDocumento) {
+                <button type="button" class="opcion" (click)="registro.elegirTipo(tipo)">
+                  {{ tipo.descripcion }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    @case ('numero') {
+      <section class="con-teclado">
+        <div>
+          <h1 tabindex="-1" data-voz>Escriba el número de su documento</h1>
+          <p class="ayuda">{{ registro.tipo()?.descripcion }}</p>
+          <output class="numero" [class.vacio]="!registro.numero()">
+            {{ numeroLegible() || 'Toque los números' }}
+          </output>
+        </div>
+        <ghips-teclado-numerico
+          [valor]="registro.numero()"
+          (valorChange)="registro.escribirNumero($event)"
+          [maximo]="longitudMaxima()"
+        />
+      </section>
+    }
+
+    @case ('nombres') {
+      <section><ghips-paso-nombres /></section>
+    }
+
+    @case ('nacimiento') {
+      <section><ghips-paso-nacimiento /></section>
+    }
+
+    @case ('genero') {
+      <section>
+        <h1 tabindex="-1" data-voz>¿Cuál es su sexo biológico?</h1>
+        <div class="respuestas">
+          @for (genero of registro.generos(); track genero.idGenero) {
+            <button
+              type="button"
+              class="opcion"
+              [class.elegida]="registro.datos().idGenero === genero.idGenero"
+              (click)="registro.completarDatos({ idGenero: genero.idGenero })"
+              data-voz
+            >
+              {{ genero.descripcion }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @case ('datos') {
+      <section>
+        <h1 tabindex="-1" data-voz>¿Estos son sus datos?</h1>
+        <p class="ayuda" data-voz>Si algo está mal, toque Corregir.</p>
+        <dl class="ficha">
+          <div>
+            <dt>{{ registro.tipo()?.descripcion }}</dt>
+            <dd>{{ numeroLegible() }}</dd>
+          </div>
+          @for (dato of fichaDatos(); track dato.paso) {
+            <div>
+              <dt>{{ dato.titulo }}</dt>
+              <dd>{{ dato.valor }}</dd>
+              <dd class="accion">
+                <button
+                  type="button"
+                  class="boton"
+                  [attr.aria-label]="'Corregir ' + dato.titulo"
+                  (click)="registro.ir(dato.paso)"
+                >
+                  <ghips-icono nombre="editar" />Corregir
+                </button>
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
+    @case (
+      ['maternidad', 'mental', 'oncologica'].includes(registro.paso()) ? registro.paso() : ''
+    ) {
+      <section>
+        <p class="ayuda">Pregunta {{ pregunta().numero }} de {{ pregunta().total }}</p>
+        <h1 tabindex="-1" class="pregunta" data-voz>{{ pregunta().texto }}</h1>
+        <div class="respuestas">
+          @for (opcion of [true, false]; track opcion) {
+            <button
+              type="button"
+              class="opcion"
+              [class.elegida]="registro.respuestas()[pregunta().id] === opcion"
+              (click)="registro.responder(pregunta().id, opcion)"
+              data-voz
+            >
+              {{ opcion ? 'Sí' : 'No' }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @case ('confirmar') {
+      <section>
+        <h1 tabindex="-1" data-voz>Revise sus respuestas</h1>
+        <p class="ayuda" data-voz>Si todo está bien, toque Registrar mi llegada.</p>
+        <dl class="ficha">
+          @for (dato of fichaRespuestas(); track dato.paso) {
+            <div>
+              <dt>{{ dato.titulo }}</dt>
+              <dd>{{ dato.valor }}</dd>
+              <dd class="accion">
+                <button
+                  type="button"
+                  class="boton"
+                  [attr.aria-label]="'Corregir ' + dato.titulo"
+                  (click)="registro.ir(dato.paso)"
+                >
+                  <ghips-icono nombre="editar" />Corregir
+                </button>
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
+    @default {
+      <section class="final">
+        <div class="circulo"><ghips-icono nombre="listo" /></div>
+        <h1 tabindex="-1" data-voz>
+          {{
+            registro.paso() === 'registrado'
+              ? 'Listo, su llegada quedó registrada'
+              : 'Usted ya está registrado'
+          }}
+        </h1>
+        <p class="ayuda" data-voz>
+          Por favor, tome asiento en la sala de espera. Será llamado en breve.
+        </p>
+        <button type="button" class="boton boton-principal boton-inicio" (click)="terminar()">
+          Terminar
+        </button>
+        <p class="cierre">Esta pantalla se cierra sola en {{ segundosFinal() }} segundos.</p>
+      </section>
+    }
+  }
+</main>
+
+@if (etapa() >= 0 && !terminado()) {
+  <footer>
+    <button type="button" class="boton" [disabled]="registro.ocupado()" (click)="registro.volver()">
+      <ghips-icono nombre="volver" />Volver
+    </button>
+    @if (principal()) {
+      <button
+        type="button"
+        class="boton boton-principal"
+        [disabled]="registro.ocupado()"
+        (click)="continuar()"
+      >
+        {{ registro.ocupado() ? 'Un momento…' : principal() }}<ghips-icono nombre="siguiente" />
+      </button>
+    } @else if (registro.ocupado()) {
+      <p role="status">Un momento…</p>
+    }
+  </footer>
+}
+
+@if (inactividad.aviso() > 0) {
+  <ghips-dialogo titulo="¿Sigue ahí?" (cerrar)="inactividad.seguir()">
+    <p>Por seguridad, sus datos se borrarán en {{ inactividad.aviso() }} segundos.</p>
+    <div class="acciones">
+      <button type="button" class="boton boton-principal" (click)="inactividad.seguir()">
+        Sí, quiero continuar
+      </button>
+    </div>
+  </ghips-dialogo>
+} @else if (confirmandoSalida()) {
+  <ghips-dialogo titulo="¿Quiere salir?" (cerrar)="confirmandoSalida.set(false)">
+    <p>Su llegada todavía no está registrada. Si sale, tendrá que empezar de nuevo.</p>
+    <div class="acciones">
+      <button type="button" class="boton" (click)="terminar()">Salir</button>
+      <button type="button" class="boton boton-principal" (click)="confirmandoSalida.set(false)">
+        Seguir con el registro
+      </button>
+    </div>
+  </ghips-dialogo>
+} @else if (opcionesEquipo()) {
+  <ghips-dialogo titulo="Opciones del equipo" (cerrar)="opcionesEquipo.set(false)">
+    <p>Solo para el personal. Si cierra la sesión, los pacientes no podrán registrarse aquí.</p>
+    <div class="acciones">
+      <button type="button" class="boton" (click)="cerrarSesion()">
+        <ghips-icono nombre="salir" />Cerrar sesión
+      </button>
+      <button type="button" class="boton boton-principal" (click)="opcionesEquipo.set(false)">
+        Cancelar
+      </button>
+    </div>
+  </ghips-dialogo>
+}

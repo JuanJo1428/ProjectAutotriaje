@@ -1,0 +1,134 @@
+<div class="titulo">
+  <h1>Usuarios</h1>
+  <button type="button" class="boton boton-principal" (click)="abrir({ tipo: 'crear' })">
+    <ghips-icono nombre="agregar" />Crear usuario
+  </button>
+</div>
+
+@if (errorLista()) {
+  <p class="aviso-error" role="alert"><ghips-icono nombre="alerta" />{{ errorLista() }}</p>
+}
+
+@if (usuarios(); as lista) {
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Usuario</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Último ingreso</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of lista; track u.idUsuario) {
+          <tr [class.inactivo]="!u.activo">
+            <td>
+              <b>{{ u.nombreUsuario }}</b>
+            </td>
+            <td>{{ u.nombreCompleto }}</td>
+            <td>{{ u.rol }}</td>
+            <td>{{ !u.activo ? 'Inactivo' : u.bloqueado ? 'Bloqueado' : 'Activo' }}</td>
+            <td>{{ fecha(u.ultimoAccesoUtc) }}</td>
+            <td class="botones">
+              <button
+                type="button"
+                class="boton"
+                [attr.aria-label]="'Editar ' + u.nombreUsuario"
+                (click)="abrir({ tipo: 'editar', usuario: u })"
+              >
+                <ghips-icono nombre="editar" />Editar
+              </button>
+              <button
+                type="button"
+                class="boton"
+                [attr.aria-label]="'Nueva contraseña para ' + u.nombreUsuario"
+                (click)="abrir({ tipo: 'clave', usuario: u })"
+              >
+                <ghips-icono nombre="clave" />Nueva contraseña
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (ventana(); as v) {
+  <ghips-dialogo
+    [titulo]="
+      v.tipo === 'crear'
+        ? 'Crear usuario'
+        : (v.tipo === 'editar' ? 'Editar ' : 'Nueva contraseña para ') + v.usuario.nombreUsuario
+    "
+    (cerrar)="ventana.set(null)"
+  >
+    <form (ngSubmit)="guardar()" autocomplete="off">
+      @if (v.tipo === 'crear') {
+        <div class="campo">
+          <label for="nombre-usuario">Usuario</label>
+          <input
+            id="nombre-usuario"
+            name="nombre-usuario"
+            maxlength="50"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            [(ngModel)]="nombreUsuario"
+          />
+          <small>Con este nombre ingresa. No se puede cambiar después.</small>
+        </div>
+      }
+      @if (v.tipo !== 'clave') {
+        <div class="campo">
+          <label for="nombre-completo">Nombre completo</label>
+          <input
+            id="nombre-completo"
+            name="nombre-completo"
+            maxlength="100"
+            autocomplete="off"
+            [(ngModel)]="nombreCompleto"
+          />
+        </div>
+        <div class="campo">
+          <label for="rol">Rol</label>
+          <select id="rol" name="rol" [(ngModel)]="rol">
+            @for (r of roles; track r.id) {
+              <option [value]="r.id">{{ r.texto }}</option>
+            }
+          </select>
+        </div>
+      }
+      @if (v.tipo === 'editar') {
+        <label class="casilla">
+          <input type="checkbox" name="activo" [(ngModel)]="activo" />
+          Puede ingresar al sistema
+        </label>
+      } @else {
+        <div class="campo">
+          <label for="clave-usuario">Contraseña</label>
+          <input
+            id="clave-usuario"
+            name="clave-usuario"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="clave"
+          />
+          <small>Mínimo 12 caracteres. Una frase de varias palabras funciona bien.</small>
+        </div>
+      }
+      <div role="alert">
+        @if (error()) {
+          <p class="aviso-error"><ghips-icono nombre="alerta" />{{ error() }}</p>
+        }
+      </div>
+      <div class="acciones">
+        <button type="button" class="boton" (click)="ventana.set(null)">Cancelar</button>
+        <button class="boton boton-principal" [disabled]="enviando()">Guardar</button>
+      </div>
+    </form>
+  </ghips-dialogo>
+}

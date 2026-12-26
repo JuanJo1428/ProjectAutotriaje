@@ -1,0 +1,57 @@
+<div class="fecha">
+  <h1 tabindex="-1" data-voz>¿Cuándo nació?</h1>
+
+  <div class="partes">
+    <button type="button" [class.activa]="parte() === 'dia'" (click)="ir('dia')">
+      <small>Día</small>{{ dia() || '—' }}
+    </button>
+    <button type="button" class="mes" [class.activa]="parte() === 'mes'" (click)="ir('mes')">
+      <small>Mes</small>{{ mes() ? meses[mes() - 1] : '—' }}
+    </button>
+    <button type="button" [class.activa]="parte() === 'anio'" (click)="ir('anio')">
+      <small>Año</small>{{ anio() || '—' }}
+    </button>
+  </div>
+
+  <div class="mensaje" aria-live="polite">
+    @if (error()) {
+      <p class="aviso-error"><ghips-icono nombre="alerta" />{{ error() }}</p>
+    } @else if (resumen()) {
+      <p class="resumen">{{ resumen() }}</p>
+    } @else {
+      <p class="ayuda" data-voz>
+        @switch (parte()) {
+          @case ('dia') {
+            Toque el <strong>día</strong> en que nació.
+          }
+          @case ('mes') {
+            Ahora toque el <strong>mes</strong>.
+          }
+          @case ('anio') {
+            Por último, el <strong>año</strong> con sus cuatro números.
+          }
+        }
+      </p>
+    }
+  </div>
+</div>
+
+<div class="panel">
+  @switch (parte()) {
+    @case ('dia') {
+      <ghips-teclado-numerico [valor]="dia()" (valorChange)="cambiarDia($event)" [maximo]="2" />
+    }
+    @case ('mes') {
+      <div class="meses">
+        @for (nombre of meses; track nombre; let i = $index) {
+          <button type="button" [class.elegido]="mes() === i + 1" (click)="elegirMes(i + 1)">
+            {{ nombre }}
+          </button>
+        }
+      </div>
+    }
+    @case ('anio') {
+      <ghips-teclado-numerico [valor]="anio()" (valorChange)="cambiarAnio($event)" [maximo]="4" />
+    }
+  }
+</div>

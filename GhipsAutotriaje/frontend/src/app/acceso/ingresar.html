@@ -1,0 +1,50 @@
+<main>
+  <form (ngSubmit)="ingresar()">
+    <h1>GHIPS</h1>
+    <p>Autotriaje de urgencias</p>
+
+    <div class="campo">
+      <label for="usuario">Usuario</label>
+      <input
+        id="usuario"
+        name="usuario"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        maxlength="50"
+        [(ngModel)]="nombreUsuario"
+      />
+    </div>
+
+    <div class="campo">
+      <label for="clave">Contraseña</label>
+      <div class="con-boton">
+        <input
+          id="clave"
+          name="clave"
+          autocomplete="current-password"
+          maxlength="128"
+          [type]="claveVisible() ? 'text' : 'password'"
+          [(ngModel)]="clave"
+        />
+        <button
+          type="button"
+          [attr.aria-label]="claveVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          (click)="claveVisible.set(!claveVisible())"
+        >
+          <ghips-icono [nombre]="claveVisible() ? 'ocultar' : 'ver'" />
+        </button>
+      </div>
+    </div>
+
+    <div role="alert">
+      @if (error()) {
+        <p class="aviso-error"><ghips-icono nombre="alerta" />{{ error() }}</p>
+      }
+    </div>
+
+    <button class="boton boton-principal" [disabled]="enviando()">
+      {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+    </button>
+  </form>
+</main>

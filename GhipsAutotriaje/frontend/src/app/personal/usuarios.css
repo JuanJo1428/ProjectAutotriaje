@@ -1,0 +1,66 @@
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+.tabla {
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.6rem 1rem;
+  text-align: left;
+}
+
+th {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+td {
+  border-top: 1px solid #e5eaee;
+}
+
+.inactivo td {
+  color: var(--texto-suave);
+}
+
+.botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.botones .boton {
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border-width: 1px;
+  white-space: nowrap;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.casilla input {
+  width: 1.3rem;
+  height: 1.3rem;
+}
