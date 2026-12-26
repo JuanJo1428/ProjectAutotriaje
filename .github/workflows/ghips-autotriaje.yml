@@ -39,8 +39,9 @@ jobs:
       - name: Compilar
         run: dotnet build --no-restore -c Release
 
+      # Las pruebas de BaseDatos levantan un SQL Server desechable en Docker.
       - name: Probar
         run: dotnet test --no-build -c Release
 
-      - name: Construir imagen de Docker
-        run: docker build .
+      - name: Construir imágenes de Docker
+        run: docker build --target base-datos . && docker build --target api .

@@ -6,12 +6,20 @@ WORKDIR /codigo
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/ src/
 
-RUN dotnet publish src/Ghips.Autotriaje.Api -c Release -o /publicado
+RUN dotnet publish src/Ghips.Autotriaje.Api -c Release -o /publicado/api \
+    && dotnet publish src/Ghips.Autotriaje.BaseDatos -c Release -o /publicado/base-datos
 
-# Imagen mínima: sin terminal ni gestor de paquetes, y corre con un usuario sin privilegios.
+# Imágenes mínimas: sin terminal ni gestor de paquetes, y corren con un usuario sin privilegios.
 # La variante "extra" incluye ICU, que el conector de SQL Server necesita.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra
+
+# Actualiza la base de datos y termina. Se construye con: docker build --target base-datos .
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled-extra AS base-datos
 WORKDIR /app
-COPY --from=compilacion /publicado .
+COPY --from=compilacion /publicado/base-datos .
+ENTRYPOINT ["dotnet", "Ghips.Autotriaje.BaseDatos.dll"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra AS api
+WORKDIR /app
+COPY --from=compilacion /publicado/api .
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Ghips.Autotriaje.Api.dll"]

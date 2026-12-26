@@ -5,7 +5,7 @@ con una API en .NET 10 y, más adelante, un front en Angular.
 
 | Carpeta | Contenido |
 |---|---|
-| `backend/` | API y sus pruebas |
+| `backend/` | API, base de datos y sus pruebas |
 | `despliegue/` | Archivos para instalar el sistema en la máquina de un cliente |
 | `docs/decisiones/` | Decisiones de arquitectura y su porqué |
 
@@ -19,6 +19,12 @@ Guarde la conexión a la base de datos (solo la primera vez). Queda en su equipo
 dotnet user-secrets set "ConnectionStrings:GhipsAutotriaje" "Server=...;Database=...;User ID=...;Password=..." --project src/Ghips.Autotriaje.Api
 ```
 
+Cree o actualice las tablas y los procedimientos de esa base:
+
+```bash
+dotnet run --project src/Ghips.Autotriaje.BaseDatos
+```
+
 Inicie la API:
 
 ```bash
@@ -27,11 +33,15 @@ dotnet run --project src/Ghips.Autotriaje.Api
 
 La documentación interactiva queda en <http://localhost:5080/documentacion>.
 
-Ejecute las pruebas (no necesitan base de datos):
+Ejecute las pruebas:
 
 ```bash
 dotnet test
 ```
+
+Las de `BaseDatos.Tests` levantan un SQL Server desechable, así que necesitan Docker. Sin Docker, defina
+`GHIPS_PRUEBAS_SQL` con la conexión a un SQL Server **de desarrollo**, por ejemplo LocalDB: crean y borran
+bases temporales `GhipsPrueba_*` y no tocan las demás.
 
 ## Capas
 
@@ -49,6 +59,21 @@ Api  ->  Infrastructure  ->  Application  ->  Domain
 Las pruebas de `Architecture.Tests` fallan si una capa depende de la que no debe, o si un controlador
 no declara quién puede usarlo.
 
+## Base de datos
+
+`src/Ghips.Autotriaje.BaseDatos` es un programa que lleva una base a la versión actual. Se puede ejecutar varias veces;
+si algo falla, la base queda como estaba.
+
+| Carpeta | Cómo se usa |
+|---|---|
+| `Cambios/` | Tablas, índices y permisos. Cada archivo se aplica una sola vez. **Nunca edite uno ya publicado:** agregue otro con el número siguiente |
+| `Procedimientos/` | Un archivo por procedimiento. Se vuelven a crear siempre, así que se editan directamente |
+
+- Las tablas son las mismas de la aplicación anterior. En una base que ya las tiene no se modifican, y esa aplicación
+  sigue funcionando sobre ella.
+- Los procedimientos están en el esquema `autotriaje`. La API usa el rol `ghips_api`, que solo puede ejecutarlos.
+- Una base nueva queda con los catálogos vacíos (tipos de documento, géneros y reglas del pretriaje): falta incluirlos.
+
 ## Convenciones
 
 - **Datos de pacientes:** nunca en logs, mensajes de error ni URLs. Para buscar por documento se usa `POST`.
@@ -63,8 +88,17 @@ no declara quién puede usarlo.
 Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
 
 1. Copie la carpeta `despliegue/` y cree el archivo `.env` a partir de `.env.ejemplo`.
-2. Cargue la imagen `ghips-autotriaje-api` de la versión que se va a instalar.
-3. Inicie con `docker compose up -d --no-build`.
+2. Cargue las imágenes `ghips-autotriaje-api` y `ghips-autotriaje-base-datos` de la versión que se va a instalar.
+3. Haga una copia de seguridad de la base, si ya existe.
+4. Actualice la base: `docker compose run --rm base-datos`.
+5. Solo la primera vez, cree el usuario de la API en esa base:
+
+   ```sql
+   CREATE USER ghips_autotriaje_api WITH PASSWORD = '...'; -- En SQL Server propio: CREATE LOGIN y luego CREATE USER ... FOR LOGIN
+   ALTER ROLE ghips_api ADD MEMBER ghips_autotriaje_api;
+   ```
+
+6. Inicie con `docker compose up -d --no-build`.
 
 | Dirección | Para qué sirve |
 |---|---|

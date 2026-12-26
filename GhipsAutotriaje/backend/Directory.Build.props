@@ -10,7 +10,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Product>GHIPS Autotriaje</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- Avisa si alguna dependencia, directa o indirecta, tiene una vulnerabilidad conocida. -->
     <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
