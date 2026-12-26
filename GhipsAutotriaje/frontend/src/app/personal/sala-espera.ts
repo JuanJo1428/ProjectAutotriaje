@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { duracion } from '../compartido/fechas';
+import { Dialogo } from '../compartido/dialogo';
 import { Icono } from '../compartido/icono';
 import { NombreIcono } from '../compartido/trazos';
 import { Api } from '../nucleo/api';
@@ -9,11 +10,11 @@ import { DetalleAtencion, MotivoPriorizacion, PacienteEnEspera } from '../nucleo
 
 const ACTUALIZAR_CADA_MS = 15_000;
 
-const MOTIVOS: Record<MotivoPriorizacion, { texto: string; icono: NombreIcono }> = {
-  GrupoEtario: { texto: 'Edad', icono: 'edad' },
-  Maternidad: { texto: 'Maternidad', icono: 'maternidad' },
-  SaludMental: { texto: 'Salud mental', icono: 'salud-mental' },
-  Oncologica: { texto: 'Oncológica', icono: 'oncologica' },
+const MOTIVOS: Record<MotivoPriorizacion, string> = {
+  GrupoEtario: 'Edad',
+  Maternidad: 'Maternidad',
+  SaludMental: 'Salud mental',
+  Oncologica: 'Oncológica',
 };
 
 type Filtro = 'todos' | 'priorizados' | 'sin-triaje' | number;
@@ -21,15 +22,13 @@ type Filtro = 'todos' | 'priorizados' | 'sin-triaje' | number;
 /** El orden de la lista es una regla del hospital y lo define la API: aquí solo se filtra. */
 @Component({
   selector: 'ghips-sala-espera',
-  imports: [FormsModule, Icono],
+  imports: [Dialogo, FormsModule, Icono],
   templateUrl: './sala-espera.html',
   styleUrl: './sala-espera.css',
-  host: { '(document:keydown.escape)': 'seleccionado.set(null)' },
 })
 export class SalaEspera {
   private readonly api = inject(Api);
 
-  protected readonly motivos = MOTIVOS;
   protected readonly romanos = ['', 'I', 'II', 'III', 'IV', 'V'];
   protected readonly duracion = duracion;
 
@@ -110,6 +109,26 @@ export class SalaEspera {
         this.errorDetalle.set(mensajeDeError(error));
       }
     }
+  }
+
+  /** El mismo ícono de la aplicación anterior: la primera condición que tenga el paciente. */
+  protected icono(paciente: PacienteEnEspera): NombreIcono {
+    const tiene = (motivo: MotivoPriorizacion) => paciente.motivosPriorizacion.includes(motivo);
+
+    if (!paciente.autotriajeTerminado) {
+      return 'reloj';
+    }
+    if (tiene('Maternidad')) {
+      return 'maternidad';
+    }
+    if (tiene('SaludMental')) {
+      return 'salud-mental';
+    }
+    return tiene('Oncologica') ? 'oncologica' : 'terminado';
+  }
+
+  protected motivos(paciente: PacienteEnEspera): string {
+    return paciente.motivosPriorizacion.map((m) => MOTIVOS[m]).join(' · ');
   }
 
   protected hora(fecha: string): string {

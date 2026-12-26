@@ -1,8 +1,6 @@
-<div class="titulo">
-  <h1>Sala de espera</h1>
-  @if (actualizado()) {
-    <p>Actualizada a las {{ actualizado() }} · Se renueva sola</p>
-  }
+<div class="encabezado">
+  <h1>Sala de Espera</h1>
+  <p>Seleccione un paciente para consultar el registro de su atención.</p>
 </div>
 
 <div role="alert">
@@ -31,125 +29,117 @@
       type="search"
       name="buscar"
       autocomplete="off"
-      placeholder="Nombre o documento"
+      placeholder="Buscar"
       [(ngModel)]="texto"
     />
   </label>
 </div>
 
-<div class="cuerpo" [class.con-detalle]="seleccionado()">
-  <div class="lista">
-    @if (pacientes() === null) {
-      @if (!error()) {
-        <p class="vacio" role="status">Cargando pacientes…</p>
-      }
-    } @else if (visibles().length === 0) {
-      <p class="vacio">
-        {{
-          pacientes()!.length === 0
-            ? 'No hay pacientes en la sala de espera.'
-            : 'Ningún paciente coincide con la búsqueda.'
-        }}
-      </p>
-    } @else {
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Orden</th>
-            <th scope="col">Nivel</th>
-            <th scope="col">Paciente</th>
-            <th scope="col">Población priorizada</th>
-            <th scope="col">Llegada</th>
-            <th scope="col">En espera</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of visibles(); track v.paciente.idAtencion) {
-            <tr
-              [class]="'nivel-' + (v.paciente.nivelPrioridad ?? 0)"
-              [class.abrible]="v.paciente.autotriajeTerminado"
-              [class.abierta]="seleccionado()?.idAtencion === v.paciente.idAtencion"
-              (click)="abrir(v.paciente)"
+@if (pacientes() === null) {
+  @if (!error()) {
+    <p class="vacio" role="status">Cargando pacientes…</p>
+  }
+} @else if (visibles().length === 0) {
+  <p class="vacio">
+    {{
+      pacientes()!.length === 0
+        ? 'No hay pacientes en la sala de espera.'
+        : 'Ningún paciente coincide con la búsqueda.'
+    }}
+  </p>
+} @else {
+  <ol>
+    @for (v of visibles(); track v.paciente.idAtencion) {
+      <li
+        [class]="'nivel-' + (v.paciente.nivelPrioridad ?? 0)"
+        [class.abrible]="v.paciente.autotriajeTerminado"
+        (click)="abrir(v.paciente)"
+      >
+        <span class="puesto"><span class="solo-lector">Puesto </span>{{ v.puesto }}</span>
+        <span class="icono"><ghips-icono [nombre]="icono(v.paciente)" /></span>
+        <div class="persona">
+          @if (v.paciente.autotriajeTerminado) {
+            <button
+              type="button"
+              class="nombre"
+              (click)="$event.stopPropagation(); abrir(v.paciente)"
             >
-              <td class="puesto">{{ v.puesto }}</td>
-              <td>
-                @if (v.paciente.nivelPrioridad; as nivel) {
-                  <span class="nivel"
-                    ><span class="solo-lector">Nivel </span>{{ romanos[nivel] ?? nivel }}</span
-                  >
-                } @else {
-                  <span class="pendiente"><ghips-icono nombre="reloj" />Sin autotriaje</span>
-                }
-              </td>
-              <td>
-                @if (v.paciente.autotriajeTerminado) {
-                  <button
-                    type="button"
-                    class="nombre"
-                    (click)="$event.stopPropagation(); abrir(v.paciente)"
-                  >
-                    {{ v.paciente.nombreCompleto }}
-                  </button>
-                } @else {
-                  <span class="nombre">{{ v.paciente.nombreCompleto }}</span>
-                }
-                <span class="secundario">
-                  {{ v.paciente.tipoDocumento }} {{ v.paciente.nroDocumento }} ·
-                  {{ v.paciente.edad }} {{ v.paciente.edad === 1 ? 'año' : 'años' }}
-                </span>
-              </td>
-              <td>
-                <div class="motivos">
-                  @for (m of v.paciente.motivosPriorizacion; track m) {
-                    <span><ghips-icono [nombre]="motivos[m].icono" />{{ motivos[m].texto }}</span>
-                  }
-                </div>
-              </td>
-              <td>{{ hora(v.paciente.fechaRegistro) }}</td>
-              <td class="espera">{{ duracion(v.paciente.minutosEspera) }}</td>
-            </tr>
+              {{ v.paciente.nombreCompleto }}
+            </button>
+          } @else {
+            <span class="nombre">{{ v.paciente.nombreCompleto }}</span>
           }
-        </tbody>
-      </table>
-    }
-  </div>
-
-  @if (seleccionado(); as p) {
-    <aside aria-label="Detalle del autotriaje">
-      <div class="encabezado">
-        <div>
-          <h2>{{ p.nombreCompleto }}</h2>
-          <p>
-            {{ p.tipoDocumento }} {{ p.nroDocumento }} · {{ p.edad }}
-            {{ p.edad === 1 ? 'año' : 'años' }}
-          </p>
+          <span>
+            {{ v.paciente.tipoDocumento }} {{ v.paciente.nroDocumento }} • {{ v.paciente.edad }}
+            {{ v.paciente.edad === 1 ? 'año' : 'años' }} •
+            <b>{{
+              v.paciente.nivelPrioridad
+                ? 'Nivel ' + (romanos[v.paciente.nivelPrioridad] ?? v.paciente.nivelPrioridad)
+                : 'Sin autotriaje'
+            }}</b>
+          </span>
         </div>
-        <button type="button" aria-label="Cerrar detalle" (click)="seleccionado.set(null)">
-          <ghips-icono nombre="cerrar" />
-        </button>
-      </div>
+        @if (v.paciente.motivosPriorizacion.length > 0) {
+          <div class="priorizado">
+            <span class="insignia">Población priorizada</span>
+            <span>{{ motivos(v.paciente) }}</span>
+          </div>
+        }
+        <div class="tiempo">
+          <b>{{ duracion(v.paciente.minutosEspera) }}</b>
+          <span>Llegó {{ hora(v.paciente.fechaRegistro) }}</span>
+        </div>
+      </li>
+    }
+  </ol>
+}
+
+@if (actualizado()) {
+  <p class="actualizada">Actualizada a las {{ actualizado() }} · Se renueva sola</p>
+}
+
+@if (seleccionado(); as p) {
+  <ghips-dialogo titulo="Detalle del Pre-triage" (cerrar)="seleccionado.set(null)">
+    <div class="detalle">
+      <p class="de-quien">
+        <b>{{ p.nombreCompleto }}</b>
+        {{ p.tipoDocumento }} {{ p.nroDocumento }} • {{ p.edad }}
+        {{ p.edad === 1 ? 'año' : 'años' }}
+      </p>
 
       @if (errorDetalle()) {
         <p class="aviso-error" role="alert"><ghips-icono nombre="alerta" />{{ errorDetalle() }}</p>
       } @else if (detalle(); as d) {
-        <h3>Motivo de consulta</h3>
-        <p class="motivo">{{ d.motivoConsulta || 'Sin registrar' }}</p>
-        <h3>Síntoma predominante</h3>
-        <p>{{ d.sintomaPredominante || 'Sin registrar' }}</p>
-        <h3>Respuestas</h3>
-        <dl>
-          @for (r of d.respuestas; track $index) {
-            <div>
-              <dt>{{ r.pregunta }}</dt>
-              <dd>{{ r.respuesta }}</dd>
-            </div>
-          } @empty {
-            <p>Sin respuestas registradas.</p>
-          }
-        </dl>
+        <div>
+          <h3><ghips-icono nombre="motivo" />Motivo de consulta</h3>
+          <p class="valor">{{ d.motivoConsulta || 'Sin registrar' }}</p>
+        </div>
+        <div class="fila">
+          <div>
+            <h3><ghips-icono nombre="sintoma" />Síntoma predominante</h3>
+            <p class="valor">{{ d.sintomaPredominante || 'Sin registrar' }}</p>
+          </div>
+          <div>
+            <h3><ghips-icono nombre="reloj" />Tiempo en sala</h3>
+            <p class="valor">{{ duracion(p.minutosEspera) }}</p>
+          </div>
+        </div>
+        <hr />
+        @for (r of d.respuestas; track $index) {
+          <div class="respuesta">
+            <p>{{ r.pregunta }}</p>
+            <p class="valor">R// {{ r.respuesta }}</p>
+          </div>
+        } @empty {
+          <p>Sin respuestas registradas.</p>
+        }
       } @else {
         <p role="status">Cargando…</p>
       }
-    </aside>
-  }
-</div>
+
+      <button type="button" class="boton boton-principal" (click)="seleccionado.set(null)">
+        Cerrar
+      </button>
+    </div>
+  </ghips-dialogo>
+}

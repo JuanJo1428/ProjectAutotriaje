@@ -1,34 +1,21 @@
-<div class="fecha">
-  <h1 tabindex="-1" data-voz>¿Cuándo nació?</h1>
-
-  <div class="partes">
-    <button type="button" [class.activa]="parte() === 'dia'" (click)="ir('dia')">
-      <small>Día</small>{{ dia() || '—' }}
-    </button>
-    <button type="button" class="mes" [class.activa]="parte() === 'mes'" (click)="ir('mes')">
-      <small>Mes</small>{{ mes() ? meses[mes() - 1] : '—' }}
-    </button>
-    <button type="button" [class.activa]="parte() === 'anio'" (click)="ir('anio')">
-      <small>Año</small>{{ anio() || '—' }}
-    </button>
-  </div>
-
-  <div class="mensaje" aria-live="polite">
+<div class="encabezado">
+  <h1 tabindex="-1" data-voz>Fecha de Nacimiento</h1>
+  <div aria-live="polite">
     @if (error()) {
-      <p class="aviso-error"><ghips-icono nombre="alerta" />{{ error() }}</p>
+      <p class="error">{{ error() }}</p>
     } @else if (resumen()) {
       <p class="resumen">{{ resumen() }}</p>
     } @else {
-      <p class="ayuda" data-voz>
+      <p data-voz>
         @switch (parte()) {
           @case ('dia') {
-            Toque el <strong>día</strong> en que nació.
+            Toque el <b>día</b> en que nació.
           }
           @case ('mes') {
-            Ahora toque el <strong>mes</strong>.
+            Ahora toque el <b>mes</b>.
           }
           @case ('anio') {
-            Por último, el <strong>año</strong> con sus cuatro números.
+            Por último, el <b>año</b> con sus cuatro números.
           }
         }
       </p>
@@ -37,6 +24,18 @@
 </div>
 
 <div class="panel">
+  <div class="partes">
+    <button type="button" [class.activa]="parte() === 'dia'" (click)="ir('dia')">
+      <small>Día</small>{{ dia() || '—' }}
+    </button>
+    <button type="button" [class.activa]="parte() === 'mes'" (click)="ir('mes')">
+      <small>Mes</small>{{ mes() ? meses[mes() - 1] : '—' }}
+    </button>
+    <button type="button" [class.activa]="parte() === 'anio'" (click)="ir('anio')">
+      <small>Año</small>{{ anio() || '—' }}
+    </button>
+  </div>
+
   @switch (parte()) {
     @case ('dia') {
       <ghips-teclado-numerico [valor]="dia()" (valorChange)="cambiarDia($event)" [maximo]="2" />

@@ -1,7 +1,9 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Hora } from '../compartido/hora';
 import { Icono } from '../compartido/icono';
+import { Pie } from '../compartido/pie';
 import { mensajeDeError } from '../nucleo/errores';
 import { inicioDe } from '../nucleo/permisos';
 import { Sesion } from '../nucleo/sesion';
@@ -10,7 +12,7 @@ const REINTENTO_MS = 5000;
 
 @Component({
   selector: 'ghips-ingresar',
-  imports: [FormsModule, Icono],
+  imports: [FormsModule, Hora, Icono, Pie],
   templateUrl: './ingresar.html',
   styleUrl: './ingresar.css',
 })

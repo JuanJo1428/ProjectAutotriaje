@@ -6,8 +6,10 @@ import { Registro } from './registro';
   selector: 'ghips-paso-nombres',
   imports: [FormsModule],
   template: `
-    <h1 tabindex="-1" data-voz>¿Cómo se llama?</h1>
-    <p class="ayuda" data-voz>Escriba sus nombres y apellidos como aparecen en su documento.</p>
+    <div class="encabezado">
+      <h1 tabindex="-1" data-voz>Información del Paciente</h1>
+      <p data-voz>Escriba sus nombres y apellidos como aparecen en su documento.</p>
+    </div>
 
     <form #formulario autocomplete="off" (keydown.enter)="alSiguiente($event)">
       @for (c of campos; track c.id) {
@@ -15,7 +17,7 @@ import { Registro } from './registro';
           <label [for]="c.id">
             {{ c.texto }}
             @if (!c.obligatorio) {
-              <small>(si tiene)</small>
+              (si tiene)
             }
           </label>
           <input
@@ -42,20 +44,13 @@ import { Registro } from './registro';
   styles: `
     form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(max(16rem, 34%), 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 1rem 1.5rem;
       width: 100%;
     }
     input {
-      min-height: 3.5rem;
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       text-transform: uppercase;
-    }
-    input[aria-invalid='true'] {
-      border-color: var(--error);
-    }
-    strong {
-      color: var(--error);
     }
   `,
 })
@@ -65,10 +60,10 @@ export class PasoNombres {
   private readonly revisado = signal(false);
 
   protected readonly campos = [
-    { id: 'primerNombre', texto: 'Primer nombre', obligatorio: true },
-    { id: 'segundoNombre', texto: 'Segundo nombre', obligatorio: false },
-    { id: 'primerApellido', texto: 'Primer apellido', obligatorio: true },
-    { id: 'segundoApellido', texto: 'Segundo apellido', obligatorio: false },
+    { id: 'primerNombre', texto: 'Primer Nombre', obligatorio: true },
+    { id: 'segundoNombre', texto: 'Segundo Nombre', obligatorio: false },
+    { id: 'primerApellido', texto: 'Primer Apellido', obligatorio: true },
+    { id: 'segundoApellido', texto: 'Segundo Apellido', obligatorio: false },
   ] as const;
 
   protected readonly valores = linkedSignal(() => {

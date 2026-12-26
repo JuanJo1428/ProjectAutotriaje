@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -10,10 +11,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { edad, fechaEnPalabras, hoy } from '../compartido/fechas';
+import { fechaEnPalabras } from '../compartido/fechas';
 import { Dialogo } from '../compartido/dialogo';
 import { Hora } from '../compartido/hora';
 import { Icono } from '../compartido/icono';
+import { Pie } from '../compartido/pie';
 import { Sesion } from '../nucleo/sesion';
 import { Inactividad } from './inactividad';
 import { LectorTeclado } from './lector-teclado';
@@ -23,7 +25,8 @@ import { Paso, Pregunta, Registro } from './registro';
 import { TecladoNumerico } from './teclado-numerico';
 import { Voz } from './voz';
 
-const ETAPAS = ['Documento', 'Sus datos', 'Preguntas', 'Listo'];
+/** Documento, datos, preguntas y final. */
+const ETAPAS = 4;
 
 const ETAPA_DE: Record<Paso, number> = {
   inicio: -1,
@@ -42,17 +45,20 @@ const ETAPA_DE: Record<Paso, number> = {
 };
 
 // El texto de las preguntas es el de la aplicación anterior: no cambiarlo sin validarlo con los médicos.
-const PREGUNTAS: Record<Pregunta, { texto: string; resumen: string }> = {
+const PREGUNTAS: Record<Pregunta, { titulo: string; texto: string; resumen: string }> = {
   maternidad: {
+    titulo: 'Evaluación de Maternidad',
     texto: '¿Se encuentra usted actualmente embarazada o ha tenido un parto reciente?',
     resumen: 'Embarazo o parto reciente',
   },
   mental: {
+    titulo: 'Evaluación de Salud Mental',
     texto:
       '¿Actualmente presenta o ha presentado recientemente una condición de salud mental que requiera atención médica?',
     resumen: 'Condición de salud mental',
   },
   oncologica: {
+    titulo: 'Evaluación de Condición Oncológica',
     texto: '¿Actualmente se encuentra en tratamiento o seguimiento por una enfermedad oncológica?',
     resumen: 'Enfermedad oncológica',
   },
@@ -65,7 +71,16 @@ const PULSACION_LARGA_MS = 2000;
 
 @Component({
   selector: 'ghips-quiosco',
-  imports: [Dialogo, Hora, Icono, PasoNacimiento, PasoNombres, TecladoNumerico],
+  imports: [
+    Dialogo,
+    Hora,
+    Icono,
+    NgTemplateOutlet,
+    PasoNacimiento,
+    PasoNombres,
+    Pie,
+    TecladoNumerico,
+  ],
   providers: [Registro, Inactividad, Voz],
   templateUrl: './quiosco.html',
   styleUrl: './quiosco.css',
@@ -91,19 +106,17 @@ export class Quiosco {
   protected readonly terminado = computed(() => this.etapa() === 3);
   protected readonly pregunta = computed(() => {
     const id = this.registro.paso() as Pregunta;
-    const orden = this.registro.preguntas();
-    return { id, texto: PREGUNTAS[id].texto, numero: orden.indexOf(id) + 1, total: orden.length };
+    return { id, ...PREGUNTAS[id] };
   });
   protected readonly principal = computed(() => {
     switch (this.registro.paso()) {
       case 'numero':
       case 'nombres':
       case 'nacimiento':
-        return 'Continuar';
       case 'datos':
-        return 'Sí, están bien';
+        return 'Continuar';
       case 'confirmar':
-        return 'Registrar mi llegada';
+        return 'Registrar llegada';
       default:
         return '';
     }
@@ -117,32 +130,25 @@ export class Quiosco {
     this.registro.numero().replace(/\B(?=(\d{3})+(?!\d))/g, '.'),
   );
 
-  protected readonly fichaDatos = computed(() => {
+  protected readonly fichaDatos = computed<{ titulo: string; valor: string; paso?: Paso }[]>(() => {
     const d = this.registro.datos();
     if (!this.registro.datosCompletos()) {
       return [];
     }
-    const anios = edad(d.fechaNacimiento!, hoy());
+    const genero = this.registro.generos().find((g) => g.idGenero === d.idGenero);
     return [
+      { titulo: 'Tipo de Documento', valor: this.registro.tipo()?.descripcion ?? '' },
+      { titulo: 'Número de Documento', valor: this.numeroLegible() },
+      { titulo: 'Primer Nombre', valor: d.primerNombre!, paso: 'nombres' },
+      { titulo: 'Segundo Nombre', valor: d.segundoNombre ?? '', paso: 'nombres' },
+      { titulo: 'Primer Apellido', valor: d.primerApellido!, paso: 'nombres' },
+      { titulo: 'Segundo Apellido', valor: d.segundoApellido ?? '', paso: 'nombres' },
       {
-        titulo: 'Nombre',
-        valor: [d.primerNombre, d.segundoNombre, d.primerApellido, d.segundoApellido]
-          .filter(Boolean)
-          .join(' '),
-        paso: 'nombres' as Paso,
+        titulo: 'Fecha de Nacimiento',
+        valor: fechaEnPalabras(d.fechaNacimiento!),
+        paso: 'nacimiento',
       },
-      {
-        titulo: 'Fecha de nacimiento',
-        valor: `${fechaEnPalabras(d.fechaNacimiento!)} (${anios} ${anios === 1 ? 'año' : 'años'})`,
-        paso: 'nacimiento' as Paso,
-      },
-      {
-        titulo: 'Sexo biológico',
-        valor:
-          this.registro.generos().find((g) => g.idGenero === d.idGenero)?.descripcion ??
-          'Sin definir',
-        paso: 'genero' as Paso,
-      },
+      { titulo: 'Sexo Biológico', valor: genero?.descripcion ?? 'Sin definir', paso: 'genero' },
     ];
   });
   protected readonly fichaRespuestas = computed(() =>

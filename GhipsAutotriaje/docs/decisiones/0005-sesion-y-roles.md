@@ -14,7 +14,8 @@ de espera. Con una API, además, se podrían consultar documentos en masa.
   porque un script malicioso podría robarlos.
 - Cada solicitud comprueba en la base que el usuario siga activo: desactivarlo o cambiarle la clave lo saca de inmediato.
 - Cinco intentos fallidos bloquean al usuario 15 minutos.
-- De las contraseñas solo se guarda un valor irreversible (PBKDF2). Mínimo 12 caracteres, sin exigir símbolos.
+- De las contraseñas solo se guarda un valor irreversible (PBKDF2). Mínimo 8 caracteres, sin exigir símbolos
+  (eran 12; se redujo el 2026-12-26 por decisión del responsable del producto).
 
 ## Consecuencias
 - El front y la API deben servirse desde el mismo dominio.

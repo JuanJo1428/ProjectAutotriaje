@@ -38,7 +38,7 @@ import { mensajeDeError } from '../nucleo/errores';
               required
               [(ngModel)]="nueva"
             />
-            <small>Mínimo 12 caracteres. Una frase de varias palabras funciona bien.</small>
+            <small>Mínimo 8 caracteres. Entre más larga, más segura.</small>
           </div>
           <div class="campo">
             <label for="repetida">Repita la contraseña nueva</label>

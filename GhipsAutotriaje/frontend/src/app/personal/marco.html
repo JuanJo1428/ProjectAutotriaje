@@ -1,10 +1,10 @@
-<header>
-  <strong><ghips-icono nombre="hospital" />GHIPS</strong>
+<header class="barra">
+  <div class="marca"><ghips-icono nombre="hospital" />GHIPS</div>
   <nav aria-label="Principal">
     <a routerLink="/sala-espera" routerLinkActive="activa"
-      ><ghips-icono nombre="sentarse" />Sala de espera</a
+      ><ghips-icono nombre="sala" />Sala de Espera</a
     >
-    <a routerLink="/quiosco"><ghips-icono nombre="tablet" />Registrar paciente</a>
+    <a routerLink="/quiosco"><ghips-icono nombre="tablet" />Registrar Paciente</a>
     @if (esAdministrador()) {
       <a routerLink="/usuarios" routerLinkActive="activa"
         ><ghips-icono nombre="personas" />Usuarios</a
@@ -12,16 +12,18 @@
     }
   </nav>
   <div class="cuenta">
-    <ghips-hora />
     <span class="quien">{{ usuario()?.nombreCompleto }}</span>
     <button type="button" (click)="cambiandoClave.set(true)">
       <ghips-icono nombre="clave" />Contraseña
     </button>
     <button type="button" (click)="salir()"><ghips-icono nombre="salir" />Salir</button>
+    <ghips-hora />
   </div>
 </header>
 
 <main><router-outlet /></main>
+
+<footer class="pie"><ghips-pie /></footer>
 
 @if (cambiandoClave()) {
   <ghips-cambiar-clave (cerrar)="cambiandoClave.set(false)" />

@@ -1,5 +1,9 @@
-<div class="titulo">
+<div class="encabezado">
   <h1>Usuarios</h1>
+  <p>Cree y administre a quienes ingresan al sistema.</p>
+</div>
+
+<div class="crear">
   <button type="button" class="boton boton-principal" (click)="abrir({ tipo: 'crear' })">
     <ghips-icono nombre="agregar" />Crear usuario
   </button>
@@ -100,6 +104,11 @@
               <option [value]="r.id">{{ r.texto }}</option>
             }
           </select>
+          @if (rol() === 'Quiosco') {
+            <small>
+              Para cerrar la sesión en la tablet, mantenga oprimido el logo GHIPS dos segundos.
+            </small>
+          }
         </div>
       }
       @if (v.tipo === 'editar') {
@@ -117,7 +126,7 @@
             autocomplete="new-password"
             [(ngModel)]="clave"
           />
-          <small>Mínimo 12 caracteres. Una frase de varias palabras funciona bien.</small>
+          <small>Mínimo 8 caracteres. Entre más larga, más segura.</small>
         </div>
       }
       <div role="alert">

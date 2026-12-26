@@ -6,26 +6,33 @@ import { Component, ElementRef, afterNextRender, input, output, viewChild } from
   template: `
     <dialog #ventana aria-labelledby="titulo-dialogo" (cancel)="alCancelar($event)">
       <h2 id="titulo-dialogo">{{ titulo() }}</h2>
-      <ng-content />
+      <div class="contenido"><ng-content /></div>
     </dialog>
   `,
   styles: `
     dialog {
-      width: min(34rem, calc(100vw - 2rem));
+      width: min(37.5rem, calc(100vw - 2rem));
+      max-height: 85dvh;
       margin: auto;
-      padding: 1.75rem;
       border: none;
       border-radius: var(--radio);
-      color: var(--texto);
-      box-shadow: 0 1.5rem 3rem rgb(6 42 80 / 30%);
+      color: var(--primario);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 15%);
     }
     dialog::backdrop {
       background: rgb(9 60 113 / 60%);
+      backdrop-filter: blur(4px);
     }
     h2 {
-      margin: 0 0 1rem;
-      color: var(--primario);
-      font-size: 1.5rem;
+      position: sticky;
+      top: 0;
+      padding: 1.1rem 1.5rem;
+      background: var(--primario);
+      color: var(--superficie);
+      font-size: 1.3rem;
+    }
+    .contenido {
+      padding: 1.5rem;
     }
   `,
 })

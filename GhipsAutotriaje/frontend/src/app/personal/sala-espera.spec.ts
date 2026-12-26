@@ -24,6 +24,9 @@ function paciente(
 }
 
 describe('SalaEspera', () => {
+  // jsdom no implementa las ventanas modales.
+  beforeAll(() => (HTMLDialogElement.prototype.showModal ??= vi.fn()));
+
   const api = {
     listarSalaEspera: vi.fn(),
     consultarAtencion: vi.fn(),
@@ -48,7 +51,7 @@ describe('SalaEspera', () => {
   }
 
   const nombres = (pagina: HTMLElement) =>
-    [...pagina.querySelectorAll('td .nombre')].map((n) => n.textContent.trim());
+    [...pagina.querySelectorAll('li .nombre')].map((n) => n.textContent.trim());
 
   it('respeta el orden de la API, aunque haya alguien de nivel I más abajo', async () => {
     expect(nombres(await mostrar())).toEqual(['MARIA MUÑOZ', 'JOSE PÉREZ', 'LUIS GIL']);
@@ -61,19 +64,19 @@ describe('SalaEspera', () => {
     buscar.dispatchEvent(new Event('input'));
 
     await vi.waitFor(() => expect(nombres(pagina)).toEqual(['JOSE PÉREZ']));
-    expect(pagina.querySelector('.puesto')?.textContent.trim()).toBe('2');
+    expect(pagina.querySelector('.puesto')?.textContent).toContain('2');
   });
 
   it('solo abre el detalle de quien terminó el autotriaje', async () => {
     const pagina = await mostrar();
-    const filas = pagina.querySelectorAll<HTMLElement>('tbody tr');
+    const filas = pagina.querySelectorAll<HTMLElement>('li');
 
     filas[2].click();
     expect(api.consultarAtencion).not.toHaveBeenCalled();
 
     filas[1].click();
     await vi.waitFor(() =>
-      expect(pagina.querySelector('aside')?.textContent).toContain('Dolor de cabeza'),
+      expect(pagina.querySelector('dialog')?.textContent).toContain('Dolor de cabeza'),
     );
   });
 });

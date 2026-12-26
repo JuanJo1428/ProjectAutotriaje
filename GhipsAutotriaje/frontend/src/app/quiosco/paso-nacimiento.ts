@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { MESES, crearFecha, edad, fechaEnPalabras, hoy } from '../compartido/fechas';
-import { Icono } from '../compartido/icono';
 import { Registro } from './registro';
 import { TecladoNumerico } from './teclado-numerico';
 
@@ -11,10 +10,10 @@ const EDAD_MAXIMA = 125;
 /** Fecha en tres toques: día, mes por su nombre y año. Un calendario obligaría a retroceder décadas. */
 @Component({
   selector: 'ghips-paso-nacimiento',
-  imports: [Icono, TecladoNumerico],
+  imports: [TecladoNumerico],
   templateUrl: './paso-nacimiento.html',
   styleUrl: './paso-nacimiento.css',
-  host: { class: 'con-teclado', '(document:keydown)': 'alPresionar($event)' },
+  host: { '(document:keydown)': 'alPresionar($event)' },
 })
 export class PasoNacimiento {
   private readonly registro = inject(Registro);

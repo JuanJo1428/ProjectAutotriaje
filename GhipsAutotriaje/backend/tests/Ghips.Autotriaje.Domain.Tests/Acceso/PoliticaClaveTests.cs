@@ -5,7 +5,8 @@ namespace Ghips.Autotriaje.Domain.Tests.Acceso;
 public sealed class PoliticaClaveTests
 {
     [Theory]
-    [InlineData("corta123", false)]
+    [InlineData("corta12", false)]
+    [InlineData("larga123", true)]
     [InlineData("aaaaaaaaaaaaaaa", false)]
     [InlineData("mi clave es Recepcion", false)]
     [InlineData("caballo verde grapa", true)]

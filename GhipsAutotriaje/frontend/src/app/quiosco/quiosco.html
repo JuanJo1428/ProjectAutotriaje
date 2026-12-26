@@ -1,58 +1,34 @@
-<header>
-  <div
-    class="marca"
-    (pointerdown)="empezarPulsacion()"
-    (pointerup)="soltarPulsacion()"
-    (pointerleave)="soltarPulsacion()"
-    (pointercancel)="soltarPulsacion()"
-  >
-    <ghips-icono nombre="hospital" />GHIPS
-  </div>
-  <ghips-hora />
-  <div class="herramientas">
-    @if (voz.disponible()) {
-      <button type="button" (click)="leerPantalla()">
-        <ghips-icono [nombre]="voz.hablando() ? 'callar' : 'escuchar'" />
-        {{ voz.hablando() ? 'Callar' : 'Escuchar' }}
-      </button>
-    }
-    <button type="button" (click)="letraGrande.set(!letraGrande())">
-      <ghips-icono nombre="letra" />{{ letraGrande() ? 'Letra normal' : 'Letra grande' }}
-    </button>
-    @if (etapa() >= 0 && !terminado()) {
-      <button type="button" (click)="confirmandoSalida.set(true)">
-        <ghips-icono nombre="cerrar" />Salir
-      </button>
-    } @else if (esPersonal() && etapa() < 0) {
-      <button type="button" (click)="irASala()"><ghips-icono nombre="personas" />Sala</button>
-    }
-  </div>
-</header>
+@if (!terminado()) {
+  <header>
+    <div class="barra">
+      <div
+        class="marca"
+        (pointerdown)="empezarPulsacion()"
+        (pointerup)="soltarPulsacion()"
+        (pointerleave)="soltarPulsacion()"
+        (pointercancel)="soltarPulsacion()"
+      >
+        <ghips-icono nombre="hospital" />GHIPS
+      </div>
+      <ghips-hora />
+    </div>
 
-@if (etapa() >= 0) {
-  <nav aria-label="Avance del registro">
-    <ol class="avance">
-      @for (nombre of etapas; track nombre; let i = $index) {
-        <li
-          [class.hecha]="i < etapa() || terminado()"
-          [class.actual]="i === etapa() && !terminado()"
-          [attr.aria-current]="i === etapa() ? 'step' : null"
-        >
-          <span>
-            @if (i < etapa() || terminado()) {
-              <ghips-icono nombre="listo" />
-            } @else {
-              {{ i + 1 }}
-            }
-          </span>
-          {{ nombre }}
-        </li>
-      }
-    </ol>
-  </nav>
+    @if (etapa() >= 0) {
+      <div
+        class="avance"
+        role="progressbar"
+        aria-label="Avance del registro"
+        aria-valuemin="1"
+        [attr.aria-valuemax]="etapas"
+        [attr.aria-valuenow]="etapa() + 1"
+      >
+        <div [style.width.%]="((etapa() + 1) / etapas) * 100"></div>
+      </div>
+    }
+  </header>
 }
 
-<main #contenido>
+<main #contenido [class.con-pasos]="etapa() >= 0 && !terminado()">
   <div class="error-general" role="alert">
     @if (registro.error()) {
       <p class="aviso-error"><ghips-icono nombre="alerta" />{{ registro.error() }}</p>
@@ -61,11 +37,16 @@
 
   @switch (registro.paso()) {
     @case ('inicio') {
+      @if (esPersonal()) {
+        <button type="button" class="boton a-la-sala" (click)="irASala()">Sala de Espera</button>
+      }
       <section class="bienvenida">
-        <h1 tabindex="-1" data-voz>Bienvenido a Urgencias</h1>
-        <p class="ayuda" data-voz>
-          Registre aquí su llegada. Solo necesita su documento de identidad.
-        </p>
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Bienvenido a Urgencias</h1>
+          <p data-voz>
+            Toque el botón inferior para iniciar su proceso de admisión de manera rápida y segura.
+          </p>
+        </div>
         <button
           type="button"
           class="boton boton-principal boton-inicio"
@@ -73,52 +54,52 @@
           (click)="registro.empezar()"
           data-voz
         >
-          Toque aquí para empezar
+          Iniciar Triage
         </button>
-        <p class="emergencia" data-voz>
-          <ghips-icono nombre="alerta" />
-          Si se siente muy mal, avise ya mismo al personal de urgencias.
-        </p>
       </section>
     }
 
     @case ('documento') {
       <section>
-        <h1 tabindex="-1" data-voz>Muéstrenos su documento</h1>
-        <div class="dos-opciones">
-          <div class="escanear">
-            <ghips-icono nombre="codigo-barras" />
-            <h2 data-voz>Pase su cédula por el lector</h2>
-            <p data-voz>Acerque el código de barras que está en la parte de atrás.</p>
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Identificación</h1>
+          <p data-voz>Toque su tipo de documento, o escanee el código de barras.</p>
+        </div>
+        <div class="identificacion">
+          <div class="tipos">
+            @for (tipo of registro.tiposDocumento(); track tipo.idTipoDocumento) {
+              <button type="button" (click)="registro.elegirTipo(tipo)" data-voz>
+                {{ tipo.descripcion }}
+              </button>
+            }
           </div>
-          <div class="escribir">
-            <h2 data-voz>O toque el documento que tiene</h2>
-            <div class="lista-tipos">
-              @for (tipo of registro.tiposDocumento(); track tipo.idTipoDocumento) {
-                <button type="button" class="opcion" (click)="registro.elegirTipo(tipo)">
-                  {{ tipo.descripcion }}
-                </button>
-              }
-            </div>
-          </div>
+          <ng-container [ngTemplateOutlet]="escaner" />
         </div>
       </section>
     }
 
     @case ('numero') {
-      <section class="con-teclado">
-        <div>
-          <h1 tabindex="-1" data-voz>Escriba el número de su documento</h1>
-          <p class="ayuda">{{ registro.tipo()?.descripcion }}</p>
-          <output class="numero" [class.vacio]="!registro.numero()">
-            {{ numeroLegible() || 'Toque los números' }}
-          </output>
+      <section>
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Identificación</h1>
+          <p data-voz>Escriba el número de su documento, o escanee el código de barras.</p>
         </div>
-        <ghips-teclado-numerico
-          [valor]="registro.numero()"
-          (valorChange)="registro.escribirNumero($event)"
-          [maximo]="longitudMaxima()"
-        />
+        <div class="identificacion">
+          <div class="digitar">
+            <button type="button" class="casilla" (click)="registro.ir('documento')">
+              {{ registro.tipo()?.descripcion }}<small>Cambiar</small>
+            </button>
+            <output class="casilla" [class.vacia]="!registro.numero()">
+              {{ numeroLegible() || 'Número de documento' }}
+            </output>
+            <ghips-teclado-numerico
+              [valor]="registro.numero()"
+              (valorChange)="registro.escribirNumero($event)"
+              [maximo]="longitudMaxima()"
+            />
+          </div>
+          <ng-container [ngTemplateOutlet]="escaner" />
+        </div>
       </section>
     }
 
@@ -131,13 +112,15 @@
     }
 
     @case ('genero') {
-      <section>
-        <h1 tabindex="-1" data-voz>¿Cuál es su sexo biológico?</h1>
-        <div class="respuestas">
+      <section class="amplia">
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Sexo Biológico</h1>
+          <p data-voz>Toque su respuesta.</p>
+        </div>
+        <div class="opciones">
           @for (genero of registro.generos(); track genero.idGenero) {
             <button
               type="button"
-              class="opcion"
               [class.elegida]="registro.datos().idGenero === genero.idGenero"
               (click)="registro.completarDatos({ idGenero: genero.idGenero })"
               data-voz
@@ -151,44 +134,46 @@
 
     @case ('datos') {
       <section>
-        <h1 tabindex="-1" data-voz>¿Estos son sus datos?</h1>
-        <p class="ayuda" data-voz>Si algo está mal, toque Corregir.</p>
-        <dl class="ficha">
-          <div>
-            <dt>{{ registro.tipo()?.descripcion }}</dt>
-            <dd>{{ numeroLegible() }}</dd>
-          </div>
-          @for (dato of fichaDatos(); track dato.paso) {
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Información del Paciente</h1>
+          <p data-voz>Verifique que sus datos sean correctos. Si alguno está mal, tóquelo.</p>
+        </div>
+        <div class="ficha">
+          @for (dato of fichaDatos(); track dato.titulo) {
             <div>
-              <dt>{{ dato.titulo }}</dt>
-              <dd>{{ dato.valor }}</dd>
-              <dd class="accion">
+              <span [id]="'dato-' + $index">{{ dato.titulo }}</span>
+              @if (dato.paso; as paso) {
                 <button
                   type="button"
-                  class="boton"
-                  [attr.aria-label]="'Corregir ' + dato.titulo"
-                  (click)="registro.ir(dato.paso)"
+                  class="casilla"
+                  [attr.aria-label]="'Corregir ' + dato.titulo + ': ' + (dato.valor || 'sin datos')"
+                  (click)="registro.ir(paso)"
                 >
-                  <ghips-icono nombre="editar" />Corregir
+                  {{ dato.valor }}<ghips-icono nombre="editar" />
                 </button>
-              </dd>
+              } @else {
+                <output class="casilla fija" [attr.aria-labelledby]="'dato-' + $index">{{
+                  dato.valor
+                }}</output>
+              }
             </div>
           }
-        </dl>
+        </div>
       </section>
     }
 
     @case (
       ['maternidad', 'mental', 'oncologica'].includes(registro.paso()) ? registro.paso() : ''
     ) {
-      <section>
-        <p class="ayuda">Pregunta {{ pregunta().numero }} de {{ pregunta().total }}</p>
-        <h1 tabindex="-1" class="pregunta" data-voz>{{ pregunta().texto }}</h1>
-        <div class="respuestas">
-          @for (opcion of [true, false]; track opcion) {
+      <section class="amplia">
+        <div class="encabezado pregunta">
+          <h1 tabindex="-1" data-voz>{{ pregunta().titulo }}</h1>
+          <p data-voz>{{ pregunta().texto }}</p>
+        </div>
+        <div class="opciones">
+          @for (opcion of [false, true]; track opcion) {
             <button
               type="button"
-              class="opcion"
               [class.elegida]="registro.respuestas()[pregunta().id] === opcion"
               (click)="registro.responder(pregunta().id, opcion)"
               data-voz
@@ -202,26 +187,25 @@
 
     @case ('confirmar') {
       <section>
-        <h1 tabindex="-1" data-voz>Revise sus respuestas</h1>
-        <p class="ayuda" data-voz>Si todo está bien, toque Registrar mi llegada.</p>
-        <dl class="ficha">
+        <div class="encabezado">
+          <h1 tabindex="-1" data-voz>Confirme sus Respuestas</h1>
+          <p data-voz>Si alguna está mal, tóquela para cambiarla.</p>
+        </div>
+        <div class="ficha una-columna">
           @for (dato of fichaRespuestas(); track dato.paso) {
             <div>
-              <dt>{{ dato.titulo }}</dt>
-              <dd>{{ dato.valor }}</dd>
-              <dd class="accion">
-                <button
-                  type="button"
-                  class="boton"
-                  [attr.aria-label]="'Corregir ' + dato.titulo"
-                  (click)="registro.ir(dato.paso)"
-                >
-                  <ghips-icono nombre="editar" />Corregir
-                </button>
-              </dd>
+              <span>{{ dato.titulo }}</span>
+              <button
+                type="button"
+                class="casilla"
+                [attr.aria-label]="'Cambiar ' + dato.titulo + ': ' + dato.valor"
+                (click)="registro.ir(dato.paso)"
+              >
+                {{ dato.valor }}<ghips-icono nombre="editar" />
+              </button>
             </div>
           }
-        </dl>
+        </div>
       </section>
     }
 
@@ -231,26 +215,25 @@
         <h1 tabindex="-1" data-voz>
           {{
             registro.paso() === 'registrado'
-              ? 'Listo, su llegada quedó registrada'
-              : 'Usted ya está registrado'
+              ? 'Final del proceso'
+              : 'Usted ya tiene un registro activo'
           }}
         </h1>
-        <p class="ayuda" data-voz>
-          Por favor, tome asiento en la sala de espera. Será llamado en breve.
+        <p data-voz>Su información ha sido enviada al personal médico.</p>
+        <p data-voz>
+          <b>Por favor, tome asiento en la sala de espera. Será llamado en breve.</b>
         </p>
-        <button type="button" class="boton boton-principal boton-inicio" (click)="terminar()">
-          Terminar
-        </button>
-        <p class="cierre">Esta pantalla se cierra sola en {{ segundosFinal() }} segundos.</p>
+        <button type="button" (click)="terminar()">Terminar</button>
+        <small>Esta pantalla se cierra sola en {{ segundosFinal() }} segundos.</small>
       </section>
     }
   }
 </main>
 
 @if (etapa() >= 0 && !terminado()) {
-  <footer>
+  <nav aria-label="Pasos">
     <button type="button" class="boton" [disabled]="registro.ocupado()" (click)="registro.volver()">
-      <ghips-icono nombre="volver" />Volver
+      Volver
     </button>
     @if (principal()) {
       <button
@@ -259,13 +242,48 @@
         [disabled]="registro.ocupado()"
         (click)="continuar()"
       >
-        {{ registro.ocupado() ? 'Un momento…' : principal() }}<ghips-icono nombre="siguiente" />
+        {{ registro.ocupado() ? 'Un momento…' : principal() }}
       </button>
     } @else if (registro.ocupado()) {
       <p role="status">Un momento…</p>
     }
+  </nav>
+}
+
+@if (!terminado()) {
+  <footer class="pie">
+    <div>
+      @if (voz.disponible()) {
+        <button type="button" (click)="leerPantalla()">
+          <ghips-icono [nombre]="voz.hablando() ? 'callar' : 'escuchar'" />
+          {{ voz.hablando() ? 'Callar' : 'Escuchar' }}
+        </button>
+      }
+      <button type="button" (click)="letraGrande.set(!letraGrande())">
+        <ghips-icono nombre="letra" />{{ letraGrande() ? 'Letra normal' : 'Letra grande' }}
+      </button>
+    </div>
+    <ghips-pie />
+    <div>
+      @if (etapa() >= 0) {
+        <button type="button" (click)="confirmandoSalida.set(true)">
+          <ghips-icono nombre="cerrar" />Cancelar
+        </button>
+      }
+    </div>
   </footer>
 }
+
+<ng-template #escaner>
+  <div class="escaner">
+    <span class="separador">— O —</span>
+    <div>
+      <ghips-icono nombre="codigo-barras" />
+      <b data-voz>Escanear Documento</b>
+      <p data-voz>Pase por el lector el código de barras que está detrás de su documento.</p>
+    </div>
+  </div>
+</ng-template>
 
 @if (inactividad.aviso() > 0) {
   <ghips-dialogo titulo="¿Sigue ahí?" (cerrar)="inactividad.seguir()">
@@ -277,10 +295,10 @@
     </div>
   </ghips-dialogo>
 } @else if (confirmandoSalida()) {
-  <ghips-dialogo titulo="¿Quiere salir?" (cerrar)="confirmandoSalida.set(false)">
-    <p>Su llegada todavía no está registrada. Si sale, tendrá que empezar de nuevo.</p>
+  <ghips-dialogo titulo="¿Desea cancelar?" (cerrar)="confirmandoSalida.set(false)">
+    <p>Su llegada todavía no está registrada. Si cancela, tendrá que empezar de nuevo.</p>
     <div class="acciones">
-      <button type="button" class="boton" (click)="terminar()">Salir</button>
+      <button type="button" class="boton" (click)="terminar()">Sí, cancelar</button>
       <button type="button" class="boton boton-principal" (click)="confirmandoSalida.set(false)">
         Seguir con el registro
       </button>
@@ -290,11 +308,9 @@
   <ghips-dialogo titulo="Opciones del equipo" (cerrar)="opcionesEquipo.set(false)">
     <p>Solo para el personal. Si cierra la sesión, los pacientes no podrán registrarse aquí.</p>
     <div class="acciones">
-      <button type="button" class="boton" (click)="cerrarSesion()">
-        <ghips-icono nombre="salir" />Cerrar sesión
-      </button>
+      <button type="button" class="boton" (click)="cerrarSesion()">Cerrar sesión</button>
       <button type="button" class="boton boton-principal" (click)="opcionesEquipo.set(false)">
-        Cancelar
+        Seguir aquí
       </button>
     </div>
   </ghips-dialogo>

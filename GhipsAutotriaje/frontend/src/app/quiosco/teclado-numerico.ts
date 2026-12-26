@@ -9,7 +9,7 @@ import { Icono } from '../compartido/icono';
       <button type="button" (click)="escribir(n)">{{ n }}</button>
     }
     <button type="button" class="borrar" [disabled]="!valor()" (click)="borrar()">
-      <ghips-icono nombre="borrar" />Borrar
+      <ghips-icono nombre="borrar" /><span class="solo-lector">Borrar</span>
     </button>
     <button type="button" (click)="escribir('0')">0</button>
   `,
@@ -21,24 +21,22 @@ import { Icono } from '../compartido/icono';
       width: 100%;
     }
     button {
-      min-height: 3.6rem;
-      border: 2px solid var(--borde);
+      display: grid;
+      place-items: center;
+      min-height: 3rem;
+      border: 2px solid #e2e8f0;
       border-radius: var(--radio);
       background: var(--superficie);
-      color: var(--primario);
-      font-size: 1.9rem;
+      box-shadow: 0 4px 6px rgb(0 0 0 / 4%);
+      font-size: 1.6rem;
       font-weight: 700;
+      transition:
+        background-color 0.1s,
+        transform 0.1s;
     }
     button:active:not(:disabled) {
-      border-color: var(--acento);
-      background: #d6f3f1;
-    }
-    .borrar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      font-size: 1.1rem;
+      background: #e2e8f0;
+      transform: scale(0.95);
     }
   `,
 })

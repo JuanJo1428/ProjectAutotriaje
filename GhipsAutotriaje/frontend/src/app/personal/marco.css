@@ -4,40 +4,27 @@
   min-height: 100dvh;
 }
 
-header {
+.barra {
   position: sticky;
   top: 0;
   z-index: 2;
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 0.6rem 1.5rem;
-  background: var(--primario);
-  color: #fff;
 }
 
-strong,
 nav,
 .cuenta,
 a,
 button {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-}
-
-strong {
-  font-size: 1.25rem;
+  gap: 0.5rem;
 }
 
 a,
 button {
   min-height: 2.5rem;
-  padding: 0 0.8rem;
-  border: none;
-  border-radius: 0.5rem;
-  background: none;
+  padding: 0 0.9rem;
+  border-radius: var(--radio);
   color: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -50,8 +37,8 @@ button:hover {
 
 .activa,
 .activa:hover {
-  background: var(--acento);
-  color: var(--primario-oscuro);
+  background: var(--superficie);
+  color: var(--primario);
 }
 
 .cuenta {
@@ -61,18 +48,18 @@ button:hover {
 .quien {
   max-width: 14rem;
   overflow: hidden;
-  padding-left: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-header :focus-visible {
-  outline-color: var(--acento);
+ghips-hora {
+  margin-left: 0.75rem;
+  font-size: 1.15rem;
 }
 
 main {
   flex: 1;
-  width: min(90rem, 100%);
+  width: min(72rem, 100%);
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.75rem 1.5rem;
 }

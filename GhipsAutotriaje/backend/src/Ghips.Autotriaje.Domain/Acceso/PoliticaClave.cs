@@ -5,7 +5,7 @@ namespace Ghips.Autotriaje.Domain.Acceso;
 /// <summary>Se exige longitud y no símbolos: una frase larga es más segura y más fácil de recordar.</summary>
 public static class PoliticaClave
 {
-    public const int LongitudMinima = 12;
+    public const int LongitudMinima = 8;
     public const int LongitudMaxima = 128;
 
     /// <returns>El error, o <c>null</c> si la contraseña sirve.</returns>
