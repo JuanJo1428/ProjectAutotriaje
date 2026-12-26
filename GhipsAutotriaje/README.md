@@ -25,13 +25,20 @@ Cree o actualice las tablas y los procedimientos de esa base:
 dotnet run --project src/Ghips.Autotriaje.BaseDatos
 ```
 
+Cree su usuario administrador. Pide la contraseña sin mostrarla; si el usuario ya existe, se la cambia:
+
+```bash
+dotnet run --project src/Ghips.Autotriaje.BaseDatos -- administrador admin
+```
+
 Inicie la API:
 
 ```bash
 dotnet run --project src/Ghips.Autotriaje.Api
 ```
 
-La documentación interactiva queda en <http://localhost:5080/documentacion>.
+La documentación interactiva queda en <http://localhost:5080/documentacion>. Para probar las operaciones, ejecute
+primero `POST /api/v1/sesion`: el navegador guarda la sesión y la usa en las demás.
 
 Ejecute las pruebas:
 
@@ -39,7 +46,7 @@ Ejecute las pruebas:
 dotnet test
 ```
 
-Las de `BaseDatos.Tests` levantan un SQL Server desechable, así que necesitan Docker. Sin Docker, defina
+Las de `BaseDatos.Tests` e `Integracion.Tests` levantan un SQL Server desechable, así que necesitan Docker. Sin Docker, defina
 `GHIPS_PRUEBAS_SQL` con la conexión a un SQL Server **de desarrollo**, por ejemplo LocalDB: crean y borran
 bases temporales `GhipsPrueba_*` y no tocan las demás.
 
@@ -52,12 +59,27 @@ Api  ->  Infrastructure  ->  Application  ->  Domain
 | Capa | Responsabilidad |
 |---|---|
 | `Domain` | Reglas de negocio y clínicas. Sin dependencias. |
-| `Application` | Casos de uso y contratos que necesita de afuera. Vacía hasta la fase 3. |
+| `Application` | Casos de uso y contratos que necesita de afuera. |
 | `Infrastructure` | SQL Server, Gemini, GHIPS. |
 | `Api` | HTTP: rutas, validación, errores y seguridad. |
 
 Las pruebas de `Architecture.Tests` fallan si una capa depende de la que no debe, o si un controlador
 no declara quién puede usarlo.
+
+## Operaciones de la API
+
+Todas están bajo `/api/v1` y exigen sesión, salvo `sistema` e iniciar sesión.
+
+| Operación | Para qué sirve | Quiosco | Personal | Administrador |
+|---|---|:-:|:-:|:-:|
+| `sesion` | Iniciar, consultar y cerrar sesión; cambiar la contraseña propia | ✔ | ✔ | ✔ |
+| `catalogos/tipos-documento`, `catalogos/generos` | Listas del formulario | ✔ | ✔ | ✔ |
+| `pacientes/consulta` | Buscar por documento | ✔ | ✔ | ✔ |
+| `pacientes/cedula-escaneada` | Interpretar la lectura del escáner | ✔ | ✔ | ✔ |
+| `pacientes` | Guardar los datos confirmados | ✔ | ✔ | ✔ |
+| `atenciones` | Registrar la llegada | ✔ | ✔ | ✔ |
+| `sala-espera` | Ver a quienes esperan y sus respuestas | | ✔ | ✔ |
+| `usuarios` | Crear y administrar usuarios | | | ✔ |
 
 ## Base de datos
 
@@ -98,7 +120,9 @@ Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
    ALTER ROLE ghips_api ADD MEMBER ghips_autotriaje_api;
    ```
 
-6. Inicie con `docker compose up -d --no-build`.
+6. Solo la primera vez, cree al administrador: `docker compose run --rm base-datos administrador admin`.
+   Sirve también para recuperar el acceso si se olvida la contraseña.
+7. Inicie con `docker compose up -d --no-build`.
 
 | Dirección | Para qué sirve |
 |---|---|
@@ -106,4 +130,5 @@ Cada cliente o sede tiene su propia máquina virtual y su propia base de datos.
 | `/salud/listo` | Además, puede usar la base de datos. Es la que debe vigilar el monitoreo |
 | `/api/v1/sistema` | Versión instalada |
 
-La API solo escucha dentro de la máquina. Falta definir el proxy con HTTPS que irá delante.
+La API solo escucha dentro de la máquina. Falta definir el proxy con HTTPS que irá delante; sin él los navegadores
+no guardan la sesión, salvo en `localhost`.

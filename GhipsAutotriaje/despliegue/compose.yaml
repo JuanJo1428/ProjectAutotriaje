@@ -14,6 +14,8 @@ services:
     # Solo accesible desde la propia máquina: delante debe ir un proxy con HTTPS.
     ports:
       - "127.0.0.1:${GHIPS_PUERTO:-8080}:8080"
+    volumes:
+      - claves-sesion:/claves
     read_only: true
     tmpfs:
       - /tmp
@@ -29,6 +31,7 @@ services:
 
   # Actualiza la base y termina. No arranca con "up": se ejecuta a propósito, antes de instalar una versión nueva,
   # con: docker compose run --rm base-datos
+  # También crea administradores: docker compose run --rm base-datos administrador USUARIO
   base-datos:
     profiles: [mantenimiento]
     image: ghips-autotriaje-base-datos:${GHIPS_VERSION:?Defina GHIPS_VERSION en .env}
@@ -44,3 +47,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  claves-sesion:

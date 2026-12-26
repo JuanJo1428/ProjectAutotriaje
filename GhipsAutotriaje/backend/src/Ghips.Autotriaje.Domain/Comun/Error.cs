@@ -15,4 +15,5 @@ public enum TipoError
     NoEncontrado = 2,
     Conflicto = 3,
     ReglaNegocio = 4,
+    Autenticacion = 5,
 }

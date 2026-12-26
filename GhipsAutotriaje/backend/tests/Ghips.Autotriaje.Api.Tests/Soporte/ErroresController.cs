@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using Ghips.Autotriaje.Api.Errores;
 using Ghips.Autotriaje.Domain.Comun;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ghips.Autotriaje.Api.Tests.Soporte;
 
 [ApiController]
+[AllowAnonymous]
 [Route("pruebas")]
 public sealed class ErroresController : ControllerBase
 {

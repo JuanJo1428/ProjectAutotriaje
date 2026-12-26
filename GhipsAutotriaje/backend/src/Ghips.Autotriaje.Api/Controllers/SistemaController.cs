@@ -12,6 +12,8 @@ public sealed class SistemaController : ControllerBase
     private static readonly string Version =
         typeof(SistemaController).Assembly.GetName().Version!.ToString(fieldCount: 3);
 
+    /// <summary>Nombre y versión instalada.</summary>
+    /// <remarks>No requiere sesión.</remarks>
     [HttpGet]
     [ProducesResponseType<InformacionSistema>(StatusCodes.Status200OK)]
     public ActionResult<InformacionSistema> Consultar() => new InformacionSistema("GHIPS", "Autotriaje", Version);

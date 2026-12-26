@@ -49,6 +49,7 @@ internal static class CatalogoErroresHttp
             TipoError.NoEncontrado => StatusCodes.Status404NotFound,
             TipoError.Conflicto => StatusCodes.Status409Conflict,
             TipoError.ReglaNegocio => StatusCodes.Status422UnprocessableEntity,
+            TipoError.Autenticacion => StatusCodes.Status401Unauthorized,
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Tipo, "Tipo de error sin código HTTP."),
         };
 
@@ -59,4 +60,9 @@ internal static class CatalogoErroresHttp
 
         return respuesta;
     }
+
+    /// <summary>Devuelve el valor con 200, o el error con el código HTTP que le corresponde.</summary>
+    public static ActionResult<T> ARespuesta<T>(this ControllerBase controlador, Resultado<T> resultado)
+        where T : notnull =>
+        resultado.EsExitoso ? controlador.Ok(resultado.Valor) : controlador.AProblema(resultado.Error);
 }

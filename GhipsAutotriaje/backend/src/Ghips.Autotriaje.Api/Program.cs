@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Ghips.Autotriaje.Api.Errores;
 using Ghips.Autotriaje.Api.Observabilidad;
 using Ghips.Autotriaje.Api.Seguridad;
@@ -7,11 +9,18 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = 64 * 1024; // Ningún formulario se acerca a este tamaño.
+});
 builder.OcultarUrlEnLogs();
 
 builder.Services.AgregarInfraestructura(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AgregarSesion(builder.Configuration);
+
+builder.Services.AddControllers().AddJsonOptions(o => ConfigurarJson(o.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(o => ConfigurarJson(o.SerializerOptions)); // La usa la documentación.
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((documento, _, _) =>
 {
     documento.Info.Title = "GHIPS Autotriaje";
@@ -27,8 +36,11 @@ app.UseMiddleware<RegistroSolicitudes>();
 app.UsarCabecerasSeguridad();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapControllers();
+// Todo exige haber iniciado sesión, salvo lo marcado con [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 
 // "vivo": el proceso responde. "listo": además puede usar la base de datos.
 app.MapHealthChecks("/salud/vivo", new HealthCheckOptions { Predicate = _ => false });
@@ -51,3 +63,10 @@ if (app.Environment.IsDevelopment())
 }
 
 await app.RunAsync();
+
+static void ConfigurarJson(JsonSerializerOptions opciones)
+{
+    // Los valores fijos (roles, motivos) viajan con su nombre, y los números solo como números.
+    opciones.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    opciones.NumberHandling = JsonNumberHandling.Strict;
+}

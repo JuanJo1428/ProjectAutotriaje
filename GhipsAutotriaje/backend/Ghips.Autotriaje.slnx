@@ -12,5 +12,6 @@
     <Project Path="tests/Ghips.Autotriaje.BaseDatos.Tests/Ghips.Autotriaje.BaseDatos.Tests.csproj" />
     <Project Path="tests/Ghips.Autotriaje.Domain.Tests/Ghips.Autotriaje.Domain.Tests.csproj" />
     <Project Path="tests/Ghips.Autotriaje.Infrastructure.Tests/Ghips.Autotriaje.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Ghips.Autotriaje.Integracion.Tests/Ghips.Autotriaje.Integracion.Tests.csproj" />
   </Folder>
 </Solution>

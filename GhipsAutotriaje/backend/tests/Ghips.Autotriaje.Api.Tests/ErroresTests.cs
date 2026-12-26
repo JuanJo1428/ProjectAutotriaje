@@ -57,6 +57,7 @@ public sealed class ErroresTests : IDisposable
     [InlineData(TipoError.NoEncontrado, HttpStatusCode.NotFound)]
     [InlineData(TipoError.Conflicto, HttpStatusCode.Conflict)]
     [InlineData(TipoError.ReglaNegocio, HttpStatusCode.UnprocessableEntity)]
+    [InlineData(TipoError.Autenticacion, HttpStatusCode.Unauthorized)]
     public async Task ErrorDeNegocio_ConservaSuCodigoYSuMensaje(TipoError tipo, HttpStatusCode esperado)
     {
         var respuesta = await _cliente.GetAsync($"/pruebas/regla/{tipo}");
