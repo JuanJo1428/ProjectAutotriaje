@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ghips.Autotriaje.Api/Ghips.Autotriaje.Api.csproj" />
+    <Project Path="src/Ghips.Autotriaje.Application/Ghips.Autotriaje.Application.csproj" />
+    <Project Path="src/Ghips.Autotriaje.Domain/Ghips.Autotriaje.Domain.csproj" />
+    <Project Path="src/Ghips.Autotriaje.Infrastructure/Ghips.Autotriaje.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ghips.Autotriaje.Api.Tests/Ghips.Autotriaje.Api.Tests.csproj" />
+    <Project Path="tests/Ghips.Autotriaje.Architecture.Tests/Ghips.Autotriaje.Architecture.Tests.csproj" />
+    <Project Path="tests/Ghips.Autotriaje.Domain.Tests/Ghips.Autotriaje.Domain.Tests.csproj" />
+    <Project Path="tests/Ghips.Autotriaje.Infrastructure.Tests/Ghips.Autotriaje.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

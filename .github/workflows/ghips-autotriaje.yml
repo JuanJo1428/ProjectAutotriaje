@@ -1,0 +1,46 @@
+name: GHIPS Autotriaje
+
+on:
+  push:
+    paths:
+      - "GhipsAutotriaje/**"
+      - ".github/workflows/ghips-autotriaje.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: GhipsAutotriaje/backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: GhipsAutotriaje/backend/global.json
+
+      # También falla si una dependencia tiene una vulnerabilidad conocida (NuGetAudit).
+      - name: Restaurar dependencias
+        run: dotnet restore
+
+      - name: Revisar formato
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Compilar
+        run: dotnet build --no-restore -c Release
+
+      - name: Probar
+        run: dotnet test --no-build -c Release
+
+      - name: Construir imagen de Docker
+        run: docker build .

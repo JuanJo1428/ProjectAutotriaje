@@ -1,0 +1,26 @@
+# Despliegue de GHIPS Autotriaje en la máquina virtual de un cliente.
+# Es igual para todos; lo propio de cada uno va en el archivo .env (ver .env.ejemplo).
+name: ghips-autotriaje
+
+services:
+  api:
+    image: ghips-autotriaje-api:${GHIPS_VERSION:?Defina GHIPS_VERSION en .env}
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__GhipsAutotriaje: ${GHIPS_CADENA_CONEXION:?Defina GHIPS_CADENA_CONEXION en .env}
+    # Solo accesible desde la propia máquina: delante debe ir un proxy con HTTPS.
+    ports:
+      - "127.0.0.1:${GHIPS_PUERTO:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "10"

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Ghips.Autotriaje.Domain\Ghips.Autotriaje.Domain.csproj" />
+  </ItemGroup>
+</Project>
